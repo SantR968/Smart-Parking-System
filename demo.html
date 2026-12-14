@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Parking • Simulador</title>
+<style>
+body{margin:0;background:#0a1722;color:#ecf6fa;font:17px/1.5 system-ui}
+main{width:min(92%,680px);margin:5vh auto}small{color:#6be1bd;letter-spacing:2px}
+h1{font-size:clamp(28px,6vw,42px);margin:8px 0}svg{width:100%;border-radius:20px}
+#arm{transform-origin:160px 170px;transition:transform .55s}button{background:#203748;color:white;border:1px solid #527287;padding:14px;border-radius:12px;font:inherit;cursor:pointer;flex:1}button[aria-pressed=true]{background:#6be1bd;color:#102634}div{display:flex;gap:12px}output{display:block;margin:12px 0;font-weight:700}p{color:#b0c6d4}
+</style><main><small>SIMULACIÓN · 01</small><h1>Smart Parking System</h1>
+<svg viewBox="0 0 600 260" role="img" aria-label="Pluma de estacionamiento">
+<defs><pattern id="stripes" width="46" height="16" patternUnits="userSpaceOnUse" patternTransform="skewX(-28)"><rect width="46" height="16" fill="#fff"/><rect width="21" height="16" fill="#ef654b"/></pattern></defs>
+<rect width="600" height="260" fill="#163143"/><path d="M25 260L238 60H362L575 260" fill="#334b5b"/>
+<path d="M300 260V60" stroke="#f6db97" stroke-width="5" stroke-dasharray="25 17"/>
+<rect x="136" y="142" width="48" height="96" rx="7" fill="#ffb85e"/>
+<rect id="arm" x="160" y="162" width="322" height="16" rx="5" fill="url(#stripes)"/>
+<circle cx="160" cy="170" r="12" fill="#102634"/></svg>
+<output id="state">Pluma cerrada</output>
+<div><button aria-pressed="false">1 · Entrada</button><button aria-pressed="false">2 · Paso</button></div>
+<p>Activa Entrada para abrir la pluma. Activa Paso y apaga Entrada. Cuando el auto termine de pasar, apaga Paso. La pluma debe cerrar tres segundos después.</p></main>
+<script>
+const buttons = [...document.querySelectorAll('button')];
+let until = 0;
+function refresh(){
+  const occupied = buttons.some(b => b.getAttribute('aria-pressed') === 'true');
+  const seconds = Math.max(0, until - performance.now()) / 1000;
+  document.querySelector('#arm').style.transform = occupied || seconds > 0 ? 'rotate(-80deg)' : 'none';
+  document.querySelector('#state').textContent = occupied ? 'Pluma abierta · detección activa' :
+    seconds > 0 ? 'Cierre en ' + Math.ceil(seconds) + ' s' : 'Pluma cerrada';
+}
+buttons.forEach(b => b.onclick = () => {
+  b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+  until = performance.now() + 3000;
+  refresh();
+});
+setInterval(refresh, 50);
+</script></html>
